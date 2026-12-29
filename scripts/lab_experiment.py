@@ -1,5 +1,6 @@
 """Run controlled process-level incident drills and write genuine evidence."""
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -63,8 +64,9 @@ def stop_process(process):
 
 def expect(result, status, reason=None):
     assert result["status"] == status, result
-    if reason:
-        assert result["body"]["reason"] == reason, result
+    if reason is not None:
+        allowed = (reason,) if isinstance(reason, str) else tuple(reason)
+        assert result["body"]["reason"] in allowed, result
     return result
 
 
@@ -74,6 +76,20 @@ def observe(base, expected, reason=None):
         "readiness": expect(request(base, "/readyz"), expected, reason),
         "request": expect(request(base, "/api/status"), expected, reason),
     }
+
+
+def verify_failure_metrics(metrics, scenarios):
+    """Require exactly the failure counters observed in both incident probes."""
+    counts = Counter(
+        scenario["failure"][probe]["body"]["reason"]
+        for scenario in scenarios
+        for probe in ("readiness", "request")
+    )
+    expected = {f'lab_upstream_failures_total{{cause="{cause}"}} {count}'
+                for cause, count in counts.items()}
+    actual = {line for line in metrics.splitlines()
+              if line.startswith("lab_upstream_failures_total{")}
+    assert actual == expected, (actual, expected)
 
 
 def run(output):
@@ -95,8 +111,12 @@ def run(output):
                                 UPSTREAM_TIMEOUT_SECONDS=0.15)
         baseline = observe(base, 200)
         stop_process(dep)
+        assert dep.poll() is not None, "Dependency did not stop"
         dep = None
-        outage = observe(base, 503, "unreachable")
+        # A closed loopback port can return refusal immediately or time out
+        # before the OS reports refusal (notably on Windows). The process
+        # being stopped, the 503s, and subsequent recovery are the invariant.
+        outage = observe(base, 503, ("unreachable", "timeout"))
         dep = start_process("dependency", dep_port, output / "dependency.log")
         recovery = observe(base, 200)
         results["scenarios"].append({"id": "RCA-001", "event": "dependency process stopped",
@@ -107,6 +127,7 @@ def run(output):
         dep = start_process("dependency", dep_port, output / "dependency.log",
                             DEPENDENCY_DELAY_SECONDS=0.45)
         latency = observe(base, 503, "timeout")
+        assert dep.poll() is None, "Slow dependency must remain running"
         stop_process(dep)
         dep = start_process("dependency", dep_port, output / "dependency.log")
         recovery = observe(base, 200)
@@ -115,10 +136,11 @@ def run(output):
 
         metrics = request(base, "/metrics")
         assert metrics["status"] == 200
-        assert 'lab_upstream_failures_total{cause="timeout"} 2' in metrics["body"]
-        assert 'lab_upstream_failures_total{cause="unreachable"} 2' in metrics["body"]
-        assert 'lab_http_requests_total{route="api_status",status="503"} 2' in metrics["body"]
-        assert 'lab_http_requests_total{route="api_status",status="200"} 4' in metrics["body"]
+        verify_failure_metrics(metrics["body"], results["scenarios"])
+        metric_lines = set(metrics["body"].splitlines())
+        for route in ("api_status", "readyz"):
+            assert f'lab_http_requests_total{{route="{route}",status="503"}} 2' in metric_lines
+            assert f'lab_http_requests_total{{route="{route}",status="200"}} 4' in metric_lines
         (output / "metrics.prom").write_text(metrics["body"])
         (output / "drill-results.json").write_text(json.dumps(results, indent=2) + "\n")
         print("PASS: two live process-level drills; liveness, readiness, request status and metrics verified.")

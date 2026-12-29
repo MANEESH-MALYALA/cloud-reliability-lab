@@ -20,6 +20,8 @@ The single-request timings were recorded by a loopback client, not p95/p99 or a 
 
 The synthetic dependency process was deliberately stopped. The gateway could not connect to the configured local HTTP endpoint. The gateway process itself remained alive; the dependency was unavailable. The structured gateway log recorded the bounded failure reason `unreachable` and the Prometheus counter incremented for the same cause.
 
+These recorded observations are from the original Linux lab run. On Windows, a stopped listener may instead cause the connection deadline to expire before refusal is reported. A `timeout` response during a confirmed stopped-process drill is therefore also valid. The test still requires a stopped dependency, healthy gateway liveness, a 503 from readiness and the API, an exact match between observed failure reasons and metric counters, and successful recovery after restarting the dependency. The separate slow-dependency drill requires `timeout` while the dependency remains running.
+
 ## Detection and diagnosis
 
 - Compare `/healthz`, `/readyz` and `/api/status` rather than treating liveness as end-to-end availability.

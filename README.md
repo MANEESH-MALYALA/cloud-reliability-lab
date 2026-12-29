@@ -35,7 +35,7 @@ python -m unittest discover -v
 python scripts/lab_experiment.py --output evidence
 ```
 
-On Windows, use `py -3` instead of `python` if necessary. The drill creates short-lived loopback processes, uses available local ports, asserts status transitions and metrics, records results, and terminates its own processes. Running the experiment overwrites its own evidence files in the specified directory; use a separate output directory to preserve the checked-in run.
+On Windows, use `py -3` instead of `python` if necessary. The drill creates short-lived loopback processes, uses available local ports, asserts status transitions and metrics, records results, and terminates its own processes. A stopped upstream may return either `unreachable` or `timeout` depending on OS socket behavior; the slow-upstream drill must report `timeout` while the process remains running. CI tests the Python drills on Linux and Windows. Running the experiment overwrites its own evidence files in the specified directory; use a separate output directory to preserve the checked-in run.
 
 ### Run manually and understand the service
 
