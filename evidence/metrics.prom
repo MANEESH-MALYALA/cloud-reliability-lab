@@ -1,0 +1,36 @@
+# HELP lab_http_requests_total HTTP requests by route and status.
+# TYPE lab_http_requests_total counter
+lab_http_requests_total{route="api_status",status="200"} 4
+lab_http_requests_total{route="api_status",status="503"} 2
+lab_http_requests_total{route="readyz",status="200"} 4
+lab_http_requests_total{route="readyz",status="503"} 2
+# HELP lab_upstream_failures_total Upstream failures by cause.
+# TYPE lab_upstream_failures_total counter
+lab_upstream_failures_total{cause="timeout"} 2
+lab_upstream_failures_total{cause="unreachable"} 2
+# HELP lab_http_request_duration_seconds Request duration.
+# TYPE lab_http_request_duration_seconds histogram
+lab_http_request_duration_seconds_bucket{route="api_status",le="0.005"} 4
+lab_http_request_duration_seconds_bucket{route="api_status",le="0.01"} 4
+lab_http_request_duration_seconds_bucket{route="api_status",le="0.025"} 5
+lab_http_request_duration_seconds_bucket{route="api_status",le="0.05"} 5
+lab_http_request_duration_seconds_bucket{route="api_status",le="0.1"} 5
+lab_http_request_duration_seconds_bucket{route="api_status",le="0.25"} 6
+lab_http_request_duration_seconds_bucket{route="api_status",le="0.5"} 6
+lab_http_request_duration_seconds_bucket{route="api_status",le="1.0"} 6
+lab_http_request_duration_seconds_bucket{route="api_status",le="2.5"} 6
+lab_http_request_duration_seconds_bucket{route="api_status",le="+Inf"} 6
+lab_http_request_duration_seconds_sum{route="api_status"} 0.175089427
+lab_http_request_duration_seconds_count{route="api_status"} 6
+lab_http_request_duration_seconds_bucket{route="readyz",le="0.005"} 3
+lab_http_request_duration_seconds_bucket{route="readyz",le="0.01"} 3
+lab_http_request_duration_seconds_bucket{route="readyz",le="0.025"} 5
+lab_http_request_duration_seconds_bucket{route="readyz",le="0.05"} 5
+lab_http_request_duration_seconds_bucket{route="readyz",le="0.1"} 5
+lab_http_request_duration_seconds_bucket{route="readyz",le="0.25"} 6
+lab_http_request_duration_seconds_bucket{route="readyz",le="0.5"} 6
+lab_http_request_duration_seconds_bucket{route="readyz",le="1.0"} 6
+lab_http_request_duration_seconds_bucket{route="readyz",le="2.5"} 6
+lab_http_request_duration_seconds_bucket{route="readyz",le="+Inf"} 6
+lab_http_request_duration_seconds_sum{route="readyz"} 0.201882866
+lab_http_request_duration_seconds_count{route="readyz"} 6

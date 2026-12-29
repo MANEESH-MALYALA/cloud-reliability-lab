@@ -1,0 +1,40 @@
+services:
+  dependency:
+    build: .
+    image: reliability-lab:local
+    command: ["dependency"]
+    environment:
+      PORT: "8081"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz', timeout=1)"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+  gateway:
+    image: reliability-lab:local
+    build: .
+    environment:
+      UPSTREAM_URL: "http://dependency:8081/data"
+      UPSTREAM_TIMEOUT_SECONDS: "0.25"
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      dependency:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=1)"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [gateway]

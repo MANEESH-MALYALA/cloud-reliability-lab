@@ -1,0 +1,6 @@
+# Example only. Do not apply; replace with real approved values after review.
+region              = "ap-south-1"
+availability_zones  = ["ap-south-1a", "ap-south-1b"]
+allowed_client_cidr = "203.0.113.4/32"
+image_uri           = "111111111111.dkr.ecr.ap-south-1.amazonaws.com/reliability-lab@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+desired_count       = 2

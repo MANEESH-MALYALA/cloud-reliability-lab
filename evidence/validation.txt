@@ -1,0 +1,21 @@
+test_metrics_are_bounded_and_histogram_is_cumulative (tests.test_service.MetricsTests.test_metrics_are_bounded_and_histogram_is_cumulative) ... ok
+test_incident_recovery (tests.test_service.ProcessDrillTests.test_incident_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.453s
+
+OK
+PASS: two live process-level drills; liveness, readiness, request status and metrics verified.
+
+Additional checks:
+- Python module compilation: checked below.
+- Workflow/Compose/Prometheus YAML syntax: checked below.
+- Terraform fmt/validate/mock plan: not run locally (Terraform binary unavailable).
+- Docker Compose smoke, Prometheus runtime/rules and GHCR release: not run locally (Docker unavailable).
+- AWS deployment: not attempted; no cloud resources created by this project.
+PASS: Python compileall
+PASS: YAML parsed: compose.yaml
+PASS: YAML parsed: monitoring/prometheus.yml
+PASS: YAML parsed: monitoring/alerts.yml
+PASS: YAML parsed: .github/workflows/release.yml
+PASS: YAML parsed: .github/workflows/ci.yml

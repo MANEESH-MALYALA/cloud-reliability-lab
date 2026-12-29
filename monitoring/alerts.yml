@@ -1,0 +1,24 @@
+groups:
+  - name: reliability_lab
+    rules:
+      - alert: GatewayScrapeUnavailable
+        expr: up{job="gateway"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the gateway."
+      - alert: GatewayUpstreamFailures
+        expr: sum(increase(lab_http_requests_total{route="api_status",status="503"}[1m])) > 0
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Gateway returned dependency-related 503 responses."
+      - alert: GatewayHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(lab_http_request_duration_seconds_bucket{route="api_status"}[1m]))) > 0.2
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Observed API request p95 latency exceeded 200ms."

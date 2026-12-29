@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+infra/.terraform/
+infra/*.tfstate*
+infra/*.tfplan
+infra/*.auto.tfvars
+.env

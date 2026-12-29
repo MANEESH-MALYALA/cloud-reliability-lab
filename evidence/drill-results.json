@@ -1,0 +1,163 @@
+{
+  "scope": "Controlled loopback lab; not production traffic or employer incidents.",
+  "timeout_seconds": 0.15,
+  "injected_delay_seconds": 0.45,
+  "scenarios": [
+    {
+      "id": "RCA-001",
+      "event": "dependency process stopped",
+      "baseline": {
+        "liveness": {
+          "status": 200,
+          "elapsed_ms": 4.14,
+          "body": {
+            "status": "ok",
+            "role": "gateway"
+          }
+        },
+        "readiness": {
+          "status": 200,
+          "elapsed_ms": 21.54,
+          "body": {
+            "status": "ok"
+          }
+        },
+        "request": {
+          "status": 200,
+          "elapsed_ms": 11.1,
+          "body": {
+            "status": "ok"
+          }
+        }
+      },
+      "failure": {
+        "liveness": {
+          "status": 200,
+          "elapsed_ms": 4.03,
+          "body": {
+            "status": "ok",
+            "role": "gateway"
+          }
+        },
+        "readiness": {
+          "status": 503,
+          "elapsed_ms": 3.76,
+          "body": {
+            "status": "unavailable",
+            "reason": "unreachable"
+          }
+        },
+        "request": {
+          "status": 503,
+          "elapsed_ms": 4.33,
+          "body": {
+            "status": "unavailable",
+            "reason": "unreachable"
+          }
+        }
+      },
+      "recovery": {
+        "liveness": {
+          "status": 200,
+          "elapsed_ms": 3.94,
+          "body": {
+            "status": "ok",
+            "role": "gateway"
+          }
+        },
+        "readiness": {
+          "status": 200,
+          "elapsed_ms": 7.43,
+          "body": {
+            "status": "ok"
+          }
+        },
+        "request": {
+          "status": 200,
+          "elapsed_ms": 4.43,
+          "body": {
+            "status": "ok"
+          }
+        }
+      }
+    },
+    {
+      "id": "RCA-002",
+      "event": "dependency response delay exceeded deadline",
+      "baseline": {
+        "liveness": {
+          "status": 200,
+          "elapsed_ms": 2.36,
+          "body": {
+            "status": "ok",
+            "role": "gateway"
+          }
+        },
+        "readiness": {
+          "status": 200,
+          "elapsed_ms": 7.63,
+          "body": {
+            "status": "ok"
+          }
+        },
+        "request": {
+          "status": 200,
+          "elapsed_ms": 3.97,
+          "body": {
+            "status": "ok"
+          }
+        }
+      },
+      "failure": {
+        "liveness": {
+          "status": 200,
+          "elapsed_ms": 12.6,
+          "body": {
+            "status": "ok",
+            "role": "gateway"
+          }
+        },
+        "readiness": {
+          "status": 503,
+          "elapsed_ms": 160.74,
+          "body": {
+            "status": "unavailable",
+            "reason": "timeout"
+          }
+        },
+        "request": {
+          "status": 503,
+          "elapsed_ms": 157.34,
+          "body": {
+            "status": "unavailable",
+            "reason": "timeout"
+          }
+        }
+      },
+      "recovery": {
+        "liveness": {
+          "status": 200,
+          "elapsed_ms": 19.52,
+          "body": {
+            "status": "ok",
+            "role": "gateway"
+          }
+        },
+        "readiness": {
+          "status": 200,
+          "elapsed_ms": 34.88,
+          "body": {
+            "status": "ok"
+          }
+        },
+        "request": {
+          "status": 200,
+          "elapsed_ms": 27.6,
+          "body": {
+            "status": "ok"
+          }
+        }
+      }
+    }
+  ]
+}

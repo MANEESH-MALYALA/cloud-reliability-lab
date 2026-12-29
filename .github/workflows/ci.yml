@@ -1,0 +1,54 @@
+name: Verify reliability lab
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -v
+      - run: python scripts/lab_experiment.py --output ci-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incident-drill-evidence
+          path: ci-evidence/
+  infrastructure:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+      - run: terraform fmt -recursive -diff
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: terraform test
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up -d --build --wait
+      - name: Verify gateway and monitoring
+        run: |
+          curl --fail --retry 5 --retry-delay 2 http://127.0.0.1:8080/readyz
+          curl --fail http://127.0.0.1:8080/api/status
+          curl --fail http://127.0.0.1:8080/metrics | grep lab_http_requests_total
+          curl --fail --retry 5 --retry-delay 2 http://127.0.0.1:9090/-/ready
+          docker compose exec -T prometheus promtool check rules /etc/prometheus/alerts.yml
+      - name: Diagnostic logs
+        if: failure()
+        run: docker compose logs
+      - name: Tear down
+        if: always()
+        run: docker compose down --volumes
